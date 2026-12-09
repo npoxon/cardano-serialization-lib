@@ -110,6 +110,20 @@ pub fn plutus_datum_from_json_basic() {
     assert_eq!(datum, datum2);
 }
 
+#[cfg(feature = "arbitrary-precision-json")]
+#[test]
+fn plutus_json_preserves_large_integers() {
+    for value in ["18446744073709551616", "-18446744073709551617"] {
+        let datum = PlutusData::new_integer(&BigInt::from_str(value).unwrap());
+        let json = decode_plutus_datum_to_json_str(&datum, PlutusDatumSchema::BasicConversions)
+            .unwrap();
+        assert_eq!(json, value);
+        let decoded = encode_json_str_to_plutus_datum(&json, PlutusDatumSchema::BasicConversions)
+            .unwrap();
+        assert_eq!(decoded, datum);
+    }
+}
+
 #[test]
 pub fn plutus_datum_from_json_detailed_duplicated_keys() {
     let json = "{\"list\": [

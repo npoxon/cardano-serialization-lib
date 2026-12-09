@@ -1254,7 +1254,8 @@ fn bigint_to_serde_value(bigint: &BigInt) -> Result<serde_json::Value, JsError> 
 
 #[cfg(feature = "arbitrary-precision-json")]
 fn bigint_to_serde_value(bigint: &BigInt) -> Result<serde_json::Value, JsError> {
-    use serde_json::Number;
-    Ok(serde_json::Value::Number(Number::from_string_unchecked(bigint.to_str())))
+    serde_json::from_str::<serde_json::Number>(&bigint.to_str())
+        .map(serde_json::Value::Number)
+        .map_err(|error| JsError::from_str(&error.to_string()))
 }
 
